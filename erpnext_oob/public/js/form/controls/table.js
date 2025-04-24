@@ -2,7 +2,7 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 	make() {
 		super.make();
 		this.$wrapper.off('paste', ':text');
-		this.$wrapper.on('paste', ':text', e => {
+		this.$wrapper.on('paste', ':text', async e => {
 			const table_field = this.df.fieldname;
 			const table_field_event_handler = this.frm.events[table_field+"_batch_copy"];
 			const grid = this.grid;
@@ -20,13 +20,23 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 			if (data.length === 1 && data[0].length === 1) return;
 
 			let fieldnames = [];
+			//表单js代码中添加一个名为get_{子表字段名}_fields_from_mapping_table空方法，后台Excel列标题与子表字段对照表维护了数据时启用该功能
+            if (this.frm.events && this.frm.events["get_"+table_field+"_fields_from_mapping_table"]){
+                try {
+                    fieldnames = await this.get_fields_from_mapping_table(table_field, data[0]);
+                    if (fieldnames && fieldnames.length) data.shift();
+                } catch (error) {
+                    console.error("Error getting item fields:", error);
+                    fieldnames = []; // Or some default value
+                }
+            }
 			// for raw data with column header
-			if (this.get_field(data[0][0])) {
+			if ((!fieldnames || !fieldnames.length) && this.get_field(data[0][0])) {								
 				data[0].forEach(column => {
 					fieldnames.push(this.get_field(column));
-				});
+				});			
 				data.shift();
-			} else {
+			} else if (!fieldnames || !fieldnames.length) {
 				// no column header, map to the existing visible columns
 				const visible_columns = grid.visible_columns;
 				let target_column_matched = false;
@@ -129,4 +139,41 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 			}
 		});
 	}
+
+	async get_fields_from_mapping_table(table_field, columns) { // Make it async
+		let fields = null;
+		try {
+		  const r = await frappe.call({ // Use await for asynchronous call
+			method: "frappe.client.get_list",
+			args: {
+			  doctype: "Field Map",
+			  filters: {
+				"reference_doctype": this.frm.doctype,
+				"child_field": table_field
+			  },
+			  fields: ["`tabField Map Item`.excel_column", "`tabField Map Item`.field_name"],
+			  as_dict: 0
+			}
+		  });
+  
+		  if (!r.exc && r.message && r.message.length){
+			const field_map = r.message;
+			const field_map_dict = {};
+  
+			// Create a dictionary for faster lookup
+			field_map.forEach(mapping => {
+			 if (Array.isArray(mapping) && mapping.length === 2) {
+			  field_map_dict[mapping[0]] = mapping[1];
+			 }
+			});
+  
+			fields = columns.map(column => {
+				return field_map_dict[column] || null;
+			});
+		  }
+		} catch (error) {
+		  console.error("Error fetching item fields:", error);
+		}
+		return fields;
+	  }
 };

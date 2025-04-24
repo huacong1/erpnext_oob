@@ -8,7 +8,7 @@ import frappe
 
 patches_loaded = False
 
-__version__ = '15.0.41'
+__version__ = '15.0.42'
 
 
 def console(*data):
