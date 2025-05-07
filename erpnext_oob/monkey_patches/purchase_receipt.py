@@ -15,7 +15,7 @@ def custom_adjust_incoming_rate_for_pr(doc):
         billed_amt = billed_amt_map.get(item.name)
         if billed_amt and item.net_amount:            
             adjusted_amt = flt(billed_amt) - flt(item.net_amount)
-            item.db_set("rate_difference_with_purchase_invoice", adjusted_amt, update_modified=False)
+            item.db_set("amount_difference_with_purchase_invoice", adjusted_amt, update_modified=False)
 
     original_adjust_incoming_rate_for_pr(doc)
 
