@@ -152,6 +152,7 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 				"child_field": table_field
 			  },
 			  fields: ["`tabField Map Item`.excel_column", "`tabField Map Item`.field_name"],
+			  limit_page_length: 9999,	// 默认20条太少了
 			  as_dict: 0
 			}
 		  });
