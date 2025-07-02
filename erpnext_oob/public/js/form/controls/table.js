@@ -20,23 +20,23 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 			if (data.length === 1 && data[0].length === 1) return;
 
 			let fieldnames = [];
-			//表单js代码中添加一个名为get_{子表字段名}_fields_from_mapping_table空方法，后台Excel列标题与子表字段对照表维护了数据时启用该功能
+			let fieldnamesOverride = {}
+			// 表单js代码中添加一个名为get_{子表字段名}_fields_from_mapping_table空方法，取后台Excel列标题与子表字段对照表数据
+			// 例如 get_items_fields_from_mapping_table(frm){},
             if (this.frm.events && this.frm.events["get_"+table_field+"_fields_from_mapping_table"]){
                 try {
-                    fieldnames = await this.get_fields_from_mapping_table(table_field, data[0]);
-                    if (fieldnames && fieldnames.length) data.shift();
+                    fieldnamesOverride = await this.get_fields_from_mapping_table(table_field);
                 } catch (error) {
                     console.error("Error getting item fields:", error);
-                    fieldnames = []; // Or some default value
                 }
             }
 			// for raw data with column header
-			if ((!fieldnames || !fieldnames.length) && this.get_field(data[0][0])) {								
+			if (this.get_field(data[0][0])) {								
 				data[0].forEach(column => {
-					fieldnames.push(this.get_field(column));
+					fieldnames.push(this.get_field(column, fieldnamesOverride));					
 				});			
 				data.shift();
-			} else if (!fieldnames || !fieldnames.length) {
+			} else {
 				// no column header, map to the existing visible columns
 				const visible_columns = grid.visible_columns;
 				let target_column_matched = false;
@@ -68,7 +68,7 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 
 							const row_name = grid_rows[row_idx - 1].doc.name;
 							row.forEach((value, data_index) => {
-								const fieldname =fieldnames[data_index];
+								const fieldname = fieldnames[data_index];
 								if (fieldname) {
 									//fisher 保存文本编辑器字段的回车换行
 									if (value) {
@@ -112,11 +112,11 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 
 						const row_name = grid_rows[row_idx - 1].doc.name;
 						row.forEach((value, data_index) => {
-							const fieldname =fieldnames[data_index];
+							const fieldname = fieldnames[data_index];
 							if (fieldname) {
 								//fisher 保存文本编辑器字段的回车换行
 								if (value) {
-									const fieldtype = frappe.meta.get_field(doctype,fieldname).fieldtype;
+									const fieldtype = frappe.meta.get_field(doctype, fieldname)?.fieldtype;
 									if (fieldtype){
 										if (fieldtype ==='Text Editor') {
 											value = value.replace(/[\n\r]/g,'<br>');
@@ -140,8 +140,37 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
 		});
 	}
 
-	async get_fields_from_mapping_table(table_field, columns) { // Make it async
-		let fields = null;
+	get_field(searchTerm, fieldnamesOverride) {
+		// 基于excel列标题按字段名，标签，翻译后的标签匹配系统字段
+		// 优先取用户在字段对照表定义的匹配关系
+
+		if (fieldnamesOverride && fieldnamesOverride.hasOwnProperty(searchTerm)) {
+			return fieldnamesOverride[searchTerm];
+		}
+
+		searchTerm = searchTerm.toLowerCase();
+		const fields_map = this.grid.fields_map;
+		if (fields_map.hasOwnProperty(searchTerm)) {
+			return searchTerm;
+		}
+	
+		for (const fieldname in fields_map) {
+			if (fields_map.hasOwnProperty(fieldname)) {
+				const field = fields_map[fieldname];
+				if ((field.label || "").toLowerCase() === searchTerm ||
+					(__(field.label, null, field.parent) || "").toLowerCase() === searchTerm
+				) {
+					return fieldname; // Return the fieldname if label matches
+				}
+			}
+		}
+
+		// If no match is found by either fieldname or label
+		return null;
+	}
+
+	async get_fields_from_mapping_table(table_field) { // Make it async
+		const field_map_dict = {};
 		try {
 		  const r = await frappe.call({ // Use await for asynchronous call
 			method: "frappe.client.get_list",
@@ -159,22 +188,17 @@ frappe.ui.form.ControlTable = class ControlTable extends frappe.ui.form.ControlT
   
 		  if (!r.exc && r.message && r.message.length){
 			const field_map = r.message;
-			const field_map_dict = {};
-  
+			
 			// Create a dictionary for faster lookup
 			field_map.forEach(mapping => {
 			 if (Array.isArray(mapping) && mapping.length === 2) {
 			  field_map_dict[mapping[0]] = mapping[1];
 			 }
 			});
-  
-			fields = columns.map(column => {
-				return field_map_dict[column] || null;
-			});
 		  }
 		} catch (error) {
 		  console.error("Error fetching item fields:", error);
 		}
-		return fields;
+		return field_map_dict;
 	  }
 };

@@ -13,6 +13,7 @@ import './form/controls/date_range.js';
 import './form/controls/dynamic_link.js';
 import './form/controls/table.js';
 import './form/formatters.js';
+import './form/contact_quick_entry.js';
 import './form/link_selector.js';
 import './lib/charts/charts.js';
 import './lib/datatable/datatable.js';

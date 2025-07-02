@@ -469,5 +469,15 @@
    "name": "Customer-supplier_name-no_copy",
    "property": "no_copy",
    "value": 0
+  },
+  {
+   "doc_type": "Bank Reconciliation Tool",
+   "doctype": "Property Setter",
+   "doctype_or_field": "DocField",
+   "field_name": "bank_statement_closing_balance",
+   "modified": "2025-05-17 19:42:46.943780",
+   "name": "Bank Reconciliation Tool-bank_statement_closing_balance-label",
+   "property": "label",
+   "value": "Closing Balance as per Bank Statement"
   }
 ]

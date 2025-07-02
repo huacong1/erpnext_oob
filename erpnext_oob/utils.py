@@ -19,8 +19,12 @@ def get_print_format(doc):
     if not frappe.db.has_column('Print Format', 'condition_for_default'):
         return
 
-    if isinstance(doc, str):
-        doc = json.loads(doc)
+    try:
+        if isinstance(doc, str):
+            doc = json.loads(doc)
+    except:
+        return
+        
     doc = frappe.get_doc(doc)
     print_format_list =  frappe.get_all('Print Format', 
                                         filters = {'doc_type': doc.doctype,
