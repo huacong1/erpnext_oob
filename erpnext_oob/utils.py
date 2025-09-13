@@ -86,4 +86,5 @@ def new_apply_pricing_rule(args, doc=None):
     return ret
 
 
+
 """{"items":[{"doctype":"Sales+Order+Item","name":"new-sales-order-item-4","child_docname":"new-sales-order-item-4","item_code":"test2","item_group":"成品(CP)","qty":2,"stock_qty":0,"stock_uom":"个","parenttype":"Sales+Order","parent":"new-sales-order-1","conversion_factor":1,"margin_type":""}],"customer":"东门子","customer_group":"所有客户组","territory":"所有区域","currency":"CNY","conversion_rate":1,"price_list":"标准销售","price_list_currency":"CNY","plc_conversion_rate":1,"company":"frappedemo","transaction_date":"2022-02-12","ignore_pricing_rule":0,"doctype":"Sales+Order","name":"new-sales-order-1","is_return":0,"update_stock":0,"pos_profile":""}"""
