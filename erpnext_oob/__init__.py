@@ -8,11 +8,7 @@ import frappe
 
 patches_loaded = False
 
-<<<<<<< HEAD
 __version__ = '15.0.45'
-=======
-__version__ = '15.0.43'
->>>>>>> parent of 7f9a38b (default add check of user default doctype exists to support multi sites in which some site erpnext not installed)
 
 
 def console(*data):
