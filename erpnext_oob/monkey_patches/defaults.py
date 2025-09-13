@@ -8,7 +8,7 @@ def custom_get_defaults(user=None):
     多公司场景下，默认公司设置在用户默认值而非全局默认值中
     """
     defaults = get_defaults(user = user)
-    if user and frappe.db.exists("DocType",'User Default'):
+    if user:
         defaults.update(frappe._dict(
             frappe.get_all(
                 'User Default', 
