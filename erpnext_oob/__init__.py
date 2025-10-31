@@ -4,7 +4,7 @@ from __future__ import unicode_literals
 import os
 import importlib
 
-#import frappe
+import frappe
 
 patches_loaded = False
 
