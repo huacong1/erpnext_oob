@@ -12,8 +12,16 @@ setup(
 	description="ERPNext Out of Box",
 	author="yuzelin",
 	author_email="yuxinyong@163.com",
-	packages=find_packages(),
+	packages=find_packages(include=["erpnext_oob", "erpnext_oob.*"]),
+    install_requires=[
+        "frappe>=15.0.0,<16.0.0"  # 版本范围匹配 ERPNext v15
+    ],
 	zip_safe=False,
 	include_package_data=True,
+    entry_points={
+        "frappe.app": [
+            "erpnext_oob = erpnext_oob"
+        ]
+    }
 	install_requires=install_requires
 )
