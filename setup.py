@@ -22,6 +22,6 @@ setup(
         "frappe.app": [
             "erpnext_oob = erpnext_oob"
         ]
-    }
+    },
 	install_requires=install_requires
 )
