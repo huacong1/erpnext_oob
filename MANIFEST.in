@@ -16,3 +16,6 @@ recursive-include erpnext_oob *.py
 recursive-include erpnext_oob *.svg
 recursive-include erpnext_oob *.txt
 recursive-exclude erpnext_oob *.pyc
+recursive-include erpnext_oob/translations *
+recursive-include erpnext_oob/public *
+recursive-include erpnext_oob/templates *
