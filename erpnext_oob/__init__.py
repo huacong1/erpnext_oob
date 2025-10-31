@@ -3,23 +3,22 @@ from __future__ import unicode_literals
 import os
 import importlib
 
-# 1. 移除全局 `import frappe`，改为函数内延迟导入
-# 2. 保留原有全局变量，不影响版本标识
+# 全局变量：保留版本号和补丁加载状态
 patches_loaded = False
 __version__ = '15.0.44'
 
 
 def console(*data):
-    # 函数内导入 frappe：仅在调用 console 时加载，安装阶段不执行
+    """实时推送数据到前端控制台"""
     import frappe
     frappe.publish_realtime("out_to_console", data, user=frappe.session.user)
 
 
 def load_monkey_patches():
+    """加载其他应用的猴子补丁"""
     global patches_loaded
-    # 函数内导入 frappe 和 traceback：避免全局依赖
     import frappe
-    import traceback  # 原代码漏导入 traceback，补充后避免运行时报错
+    import traceback
 
     if (
         patches_loaded
@@ -46,20 +45,22 @@ def load_monkey_patches():
     patches_loaded = True
 
 
-def custom_connect(*args, **kwargs):
-    # 函数内导入 frappe：仅在调用 connect 时加载
-    import frappe
-    # 原逻辑：获取 frappe 原生 connect 方法并执行
-    connect = frappe.connect
-    out = connect(*args, **kwargs)
+# -------------------------- 关键修复：提前保存原生 connect 方法 --------------------------
+import frappe
+# 1. 在替换前，先保存原生的 frappe.connect 到变量（这是未被修改的原始方法）
+original_frappe_connect = frappe.connect
 
+# 2. 自定义 connect 函数：调用原生方法，而非动态获取
+def custom_connect(*args, **kwargs):
+    # 直接调用提前保存的原生方法，避免递归
+    out = original_frappe_connect(*args, **kwargs)
+
+    # 原有逻辑不变
     if frappe.conf.auto_commit_on_many_writes:
         frappe.db.auto_commit_on_many_writes = 1
 
     load_monkey_patches()
     return out
 
-
-# 最后执行：替换 frappe.connect（此时若未运行，不会触发 custom_connect 内部的 frappe 导入）
-import frappe  # 此处导入仅用于替换 connect，且仅在 ERPNext 启动时执行（非安装阶段）
+# 3. 最后替换 frappe.connect 为自定义函数（此时原生方法已保存）
 frappe.connect = custom_connect
