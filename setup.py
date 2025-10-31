@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 # 所有参数后都加逗号，避免 Python 解析错误
 setup(
     name="erpnext_oob",
-    version=version,
+    version="15.0.44",
     description="ERPNext Out of Box 开箱即用插件",
     author="yuzelin",
     author_email="yuxinyong@163.com",
