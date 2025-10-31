@@ -1,4 +1,5 @@
 # frappe -- https://github.com/frappe/frappe is installed via 'bench init'
-erpnext
+frappe>=15.0.0,<16.0.0
+erpnext>=15.0.0,<16.0.0
 erpnext_chinese
 pypinyin
