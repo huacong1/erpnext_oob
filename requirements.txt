@@ -2,4 +2,4 @@
 frappe>=15.0.0,<16.0.0
 erpnext>=15.0.0,<16.0.0
 erpnext_chinese
-pypinyin
+pypinyin==0.50.0
